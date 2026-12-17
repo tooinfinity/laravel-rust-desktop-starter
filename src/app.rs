@@ -1,5 +1,6 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
+use laravel_rust_tauri::TauriServiceProvider;
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::models::User;
@@ -9,6 +10,9 @@ laravel::db::migrations!(fn migrations = "database/migrations");
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        .with_providers(|providers| {
+            providers.add(TauriServiceProvider);
+        })
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
         .with_auth(|auth, _| {

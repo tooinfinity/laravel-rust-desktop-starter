@@ -10,13 +10,21 @@ publish = false
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.3", features = ["database-postgres", "redis", "sqs"] }
+laravel-rust = { version = "0.4.0", features = ["database-postgres", "redis", "sqs"] }
+laravel-rust-tauri = { git = "https://github.com/tooinfinity/laravel-rust-tauri", rev = "8be211971cbf74858aec1ecd59f021eaf4c336f4" }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri = { version = "2" }
 thiserror = "2"
-tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt", "time"] }
 tracing = "0.1"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dev-dependencies]
+reqwest = "0.13"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
