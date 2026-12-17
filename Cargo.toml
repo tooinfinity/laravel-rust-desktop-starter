@@ -4,19 +4,42 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 publish = false
+default-run = "laravel-rust-desktop-starter"
 
 # Keep `app` as the library name when renaming the package.
 [lib]
 name = "app"
 
+[features]
+desktop = ["dep:laravel-rust-tauri", "dep:tauri", "dep:tauri-build"]
+
 [dependencies]
-laravel-rust = { version = "0.3", features = ["database-postgres", "redis", "sqs"] }
+laravel-rust = { version = "0.4.0", features = ["database-postgres", "redis", "sqs"] }
+laravel-rust-tauri = { git = "https://github.com/tooinfinity/laravel-rust-tauri", rev = "8be211971cbf74858aec1ecd59f021eaf4c336f4", optional = true }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri = { version = "2", optional = true }
 thiserror = "2"
-tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tokio = { version = "1", features = ["fs", "io-util", "macros", "rt", "time"] }
 tracing = "0.1"
+
+[build-dependencies]
+tauri-build = { version = "2", optional = true }
+
+[dev-dependencies]
+reqwest = "0.13"
+tempfile = "3"
+
+[[bin]]
+name = "desktop"
+path = "src/bin/desktop.rs"
+required-features = ["desktop"]
+
+[[test]]
+name = "embedded_server"
+path = "tests/embedded_server.rs"
+required-features = ["desktop"]
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
