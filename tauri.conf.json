@@ -1,17 +1,17 @@
 {
-  "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Laravel Rust Desktop Starter",
-  "version": "0.1.0",
-  "identifier": "com.laravelrust.desktopstarter",
-  "build": {},
-  "app": {
-    "windows": [],
-    "security": {
-      "csp": null
+    "$schema": "https://schema.tauri.app/config/2",
+    "productName": "Laravel Rust Desktop Starter",
+    "version": "0.1.0",
+    "identifier": "com.laravelrust.desktopstarter",
+    "build": {},
+    "app": {
+        "windows": [],
+        "security": {
+            "csp": null
+        }
+    },
+    "bundle": {
+        "active": true,
+        "targets": "all"
     }
-  },
-  "bundle": {
-    "active": true,
-    "targets": "all"
-  }
 }
