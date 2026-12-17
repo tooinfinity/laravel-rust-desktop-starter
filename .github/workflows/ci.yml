@@ -38,21 +38,24 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
+            - name: Install Tauri Linux system dependencies
+              run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev libgtk-3-dev libsoup-3.0-dev libssl-dev
+
             - name: Setup WebKitGTK pkg-config alias
               run: |
-                # ubuntu-26.04 ships webkit2gtk-4.1 but Tauri v2's Linux backend
-                # requires webkit2gtk-4.0. Provide a compat alias so Tauri
-                # compiles at build time (CI only runs compile-time checks).
-                mkdir -p "$HOME/.local/share/pkgconfig"
-                cat > "$HOME/.local/share/pkgconfig/webkit2gtk-4.0.pc" <<'EOF'
-                Name: webkit2gtk-4.0
-                Description: WebKitGTK web content engine (compat alias for 4.1)
-                Version: 2.54.3
-                Requires: webkit2gtk-web-extension-4.1 javascriptcoregtk-4.1
-                Libs: -lwebkit2gtk-4.1
-                Cflags: -I/usr/include/webkit2gtk-4.1 -I/usr/include/webkitgtk-4.1
-                EOF
-                echo "PKG_CONFIG_PATH=$HOME/.local/share/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
+                  # ubuntu-26.04 ships webkit2gtk-4.1 but Tauri v2's Linux backend
+                  # requires webkit2gtk-4.0. Provide a compat alias so Tauri
+                  # compiles at build time (CI only runs compile-time checks).
+                  mkdir -p "$HOME/.local/share/pkgconfig"
+                  cat > "$HOME/.local/share/pkgconfig/webkit2gtk-4.0.pc" <<'EOF'
+                  Name: webkit2gtk-4.0
+                  Description: WebKitGTK web content engine (compat alias for 4.1)
+                  Version: 2.54.3
+                  Requires: webkit2gtk-web-extension-4.1 javascriptcoregtk-4.1
+                  Libs: -lwebkit2gtk-4.1
+                  Cflags: -I/usr/include/webkit2gtk-4.1 -I/usr/include/webkitgtk-4.1
+                  EOF
+                  echo "PKG_CONFIG_PATH=$HOME/.local/share/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
 
             - uses: dtolnay/rust-toolchain@stable
               with:
