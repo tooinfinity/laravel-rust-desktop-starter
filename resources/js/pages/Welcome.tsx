@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 
 import { RustArtwork } from '../welcome/artwork';
 
@@ -66,6 +66,14 @@ export default function Welcome({ laravelVersion }: Props) {
                                     >
                                         Deploy now
                                     </a>
+                                </li>
+                                <li>
+                                    <Link
+                                        href="/notes"
+                                        className="inline-block rounded-sm border border-black/15 px-5 py-1.5 text-sm leading-normal hover:border-black/40 dark:border-[#eeeeec]/20 dark:hover:border-[#eeeeec]/50"
+                                    >
+                                        Notes demo
+                                    </Link>
                                 </li>
                             </ul>
 
