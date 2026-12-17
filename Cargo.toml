@@ -11,7 +11,7 @@ default-run = "laravel-rust-desktop-starter"
 name = "app"
 
 [features]
-desktop = ["dep:laravel-rust-tauri", "dep:tauri", "dep:tauri-build"]
+desktop = ["dep:laravel-rust-tauri", "dep:tauri", "dep:tauri-build", "laravel-rust-tauri/database-sqlite"]
 
 [dependencies]
 laravel-rust = { version = "0.4.0", features = ["database-postgres", "redis", "sqs"] }
@@ -39,6 +39,11 @@ required-features = ["desktop"]
 [[test]]
 name = "embedded_server"
 path = "tests/embedded_server.rs"
+required-features = ["desktop"]
+
+[[test]]
+name = "desktop_sqlite"
+path = "tests/desktop_sqlite.rs"
 required-features = ["desktop"]
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
