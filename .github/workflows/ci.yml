@@ -39,7 +39,7 @@ jobs:
             - uses: actions/checkout@v7
 
             - name: Install Tauri Linux system dependencies
-              run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev libgtk-3-dev libsoup-3.0-dev libssl-dev
+              run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev libgtk-3-dev libsoup-3.0-dev libssl-dev javascriptcoregtk-4.1-dev
 
             - name: Setup WebKitGTK pkg-config alias
               run: |
