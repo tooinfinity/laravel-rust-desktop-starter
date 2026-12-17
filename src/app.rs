@@ -1,5 +1,6 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
+#[cfg(feature = "desktop")]
 use laravel_rust_tauri::TauriServiceProvider;
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -11,7 +12,10 @@ laravel::db::migrations!(fn migrations = "database/migrations");
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_providers(|providers| {
+            #[cfg(feature = "desktop")]
             providers.add(TauriServiceProvider);
+            #[cfg(not(feature = "desktop"))]
+            let _ = providers;
         })
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))

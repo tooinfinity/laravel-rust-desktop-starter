@@ -8,8 +8,8 @@ use laravel_rust_tauri::{EmbeddedServer, ServerOptions};
 /// shuts down cleanly — all without opening a WebView.
 #[tokio::test]
 async fn embedded_server_guards_serves_inertia_and_shuts_down() {
-    let data_dir = std::env::temp_dir().join("laravel-rust-desktop-embedded-test");
-    let mut server = EmbeddedServer::start(ServerOptions::new(&data_dir), |_base_url, _token, _paths| {
+    let data_dir = tempfile::tempdir().expect("temporary data directory should be created");
+    let mut server = EmbeddedServer::start(ServerOptions::new(data_dir.path()), |_base_url, _token, _paths| {
         app::configure()
     })
     .await
