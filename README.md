@@ -40,7 +40,9 @@ Add the `export PKG_CONFIG_PATH=...` line to your shell profile if you want desk
 find the alias in future shells.
 
 These libraries are only needed when the `desktop` Cargo feature is enabled. Server-only builds
-do not depend on GTK or WebKitGTK.
+do not depend on GTK or WebKitGTK. Native file dialogs use the already-enabled `tauri-plugin-dialog`
+crate and require no additional system packages beyond this GTK 3 stack on Linux (macOS and Windows
+use their native dialogs).
 
 ## Setup
 
@@ -128,6 +130,78 @@ The welcome page at `/` links to it. Notes are stored as UUID-keyed rows with a 
 optional content, and timestamps, and remain available after restarting the desktop app because
 they are written to the same SQLite file in the app-data directory.
 
+### Native file dialogs
+
+Desktop builds expose a minimal demo at `/dialogs`, linked from the welcome page only when the
+`desktop` feature is enabled. The page has two actions backed by Laravel handlers in
+`src/http/handlers/dialogs.rs`:
+
+- **Open files** (`POST /dialogs/open`) calls `.pick_files()` with Markdown and text filters and
+  displays the selected paths.
+- **Save file** (`POST /dialogs/save`) calls `.save_file()` with the suggested name
+  `notes-export.md` and the same filters, then displays the chosen destination path.
+
+The demo does not read, write, or manage files. Dialog options are fixed server-side; request
+payloads cannot change filters, directories, or file names. Handlers inject `Tauri` from
+`laravel-rust-tauri` and use its existing async dialog builder:
+
+```rust
+use laravel::container::Inject;
+use laravel_rust_tauri::Tauri;
+
+pub async fn open(tauri: Inject<Tauri>) -> laravel::Result<()> {
+    let paths = tauri
+        .dialog()
+        .file()
+        .title("Open files")
+        .filter("Markdown", &["md", "markdown"])
+        .filter("Text", &["txt"])
+        .pick_files()
+        .await?;
+
+    match paths {
+        Some(paths) => { /* use selected paths */ }
+        None => { /* user cancelled */ }
+    }
+    Ok(())
+}
+
+pub async fn save(tauri: Inject<Tauri>) -> laravel::Result<()> {
+    let destination = tauri
+        .dialog()
+        .file()
+        .title("Save file")
+        .directory("/some/initial/dir") // optional
+        .file_name("notes-export.md")
+        .filter("Markdown", &["md", "markdown"])
+        .save_file()
+        .await?;
+
+    let _ = destination; // Some(PathBuf) when selected, None when cancelled
+    Ok(())
+}
+```
+
+Builder options are `.title(...)`, `.directory(...)` (initial directory), `.file_name(...)`
+(suggested save name), and repeatable `.filter(name, &["md", "txt"])` entries (extensions without
+a leading dot). Operations are `.pick_file()`, `.pick_files()`, `.pick_folder()`, and
+`.save_file()`.
+
+- `Ok(Some(path))` / `Ok(Some(paths))`: the user selected a path or paths.
+- `Ok(None)`: the user cancelled the dialog. Cancellation is not an error; the demo reports it as
+  `cancelled`.
+- `Err(TauriError::NotRunning { .. })`: the call had no live desktop runtime (for example, a
+  detached handle or server-mode usage).
+- `Err(TauriError::FeatureDisabled { .. })`: the `dialog` Cargo feature was not enabled. The
+  starter's `desktop` feature enables `laravel-rust-tauri/dialog` explicitly.
+- `Err(TauriError::Dialog(..))`: the dialog could not complete or returned a path that is not a
+  local file. Handlers log the error internally and return a generic `failed` result to the
+  frontend; raw error details are never flashed or rendered.
+
+Selected paths are serialized as UTF-8 strings for the Inertia page. If a selected path is not
+valid UTF-8, the handler logs a warning and reports a generic failure instead of silently dropping
+or mangling the path.
+
 Startup failures — an unusable app-data directory, failure to persist the app key, Laravel
 startup/boot errors, or migration failures — are returned with full error details. The desktop
 binary prints the error to stderr and exits with a nonzero status before opening a window; it does
@@ -141,6 +215,11 @@ not show a native error dialog.
   `SESSION_SECURE_COOKIE`; other settings still come from `.env` or the process environment.
 - The frontend assets must be built with `npm run build` before launching the desktop binary.
 - Startup errors are reported on stderr rather than through a GUI dialog.
+- Native file dialogs and the `/dialogs` demo routes are desktop-only. In server mode the routes
+  are not registered (they return 404), the welcome page has no file-dialogs link, and the Tauri
+  dependencies are not compiled.
+- Dialog filters, initial directories, and save extension behavior are handled by each platform's
+  native picker and may look or behave slightly differently across Linux, macOS, and Windows.
 
 ## Testing
 
@@ -150,12 +229,32 @@ cargo test
 cargo test --features desktop
 ```
 
-`cargo test` runs the server-mode tests, including notes CRUD/validation/Inertia tests and a check
-that the server database configuration remains environment-driven PostgreSQL. `cargo test
+`cargo test` runs the server-mode tests, including notes CRUD/validation/Inertia tests, a check
+that the server database configuration remains environment-driven PostgreSQL, and a regression
+check that the `/dialogs` routes return 404 without the `desktop` feature. `cargo test
 --features desktop` adds the headless embedded-server regression test and the desktop SQLite tests
 in `tests/desktop_sqlite.rs`, which use isolated temporary app-data directories to verify directory
 creation and URL encoding, fresh and repeated migration, CRUD across a real SQLite file and server
 restarts, and surfaced storage/migration startup errors.
+
+`tests/dialogs.rs` (desktop feature only) uses `TauriFake` to verify the desktop dialog demo
+without opening a native window: the `/dialogs` page and desktop-only welcome link, open and save
+success with path serialization, recorded dialog options (title, suggested filename, and filters),
+ignore of request-supplied dialog options, cancellation outcomes, generic failure mapping without
+leaking internal errors, non-UTF-8 path failures on Unix, and the detached-handle failure path.
+
+These automated tests do not exercise the native OS pickers. Before claiming release readiness,
+manually smoke-test a real desktop build on Linux, macOS, and Windows:
+
+1. Launch the desktop app, confirm the welcome page links to `/dialogs`, and open the page.
+2. Open files with the filters, select multiple files (including spaces and non-ASCII characters),
+   and confirm the displayed paths match the selection.
+3. Cancel both open and save dialogs and confirm the page reports cancellation, not failure.
+4. Confirm the save dialog suggests `notes-export.md` with the filters and displays the chosen
+   destination path.
+5. Confirm buttons are disabled while a dialog is open and that server mode still returns 404 for
+   `/dialogs` without showing the dialogs link. On Linux, optionally select a non-UTF-8 filename and
+   confirm the generic failure message and server-side log entry.
 
 Run the same lint checks as CI with:
 

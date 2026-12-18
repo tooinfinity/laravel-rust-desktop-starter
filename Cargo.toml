@@ -11,11 +11,17 @@ default-run = "laravel-rust-desktop-starter"
 name = "app"
 
 [features]
-desktop = ["dep:laravel-rust-tauri", "dep:tauri", "dep:tauri-build", "laravel-rust-tauri/database-sqlite"]
+desktop = [
+    "dep:laravel-rust-tauri",
+    "dep:tauri",
+    "dep:tauri-build",
+    "laravel-rust-tauri/database-sqlite",
+    "laravel-rust-tauri/dialog",
+]
 
 [dependencies]
 laravel-rust = { version = "0.4.0", features = ["database-postgres", "redis", "sqs"] }
-laravel-rust-tauri = { git = "https://github.com/tooinfinity/laravel-rust-tauri", rev = "8be211971cbf74858aec1ecd59f021eaf4c336f4", optional = true }
+laravel-rust-tauri = { git = "https://github.com/tooinfinity/laravel-rust-tauri", rev = "9e0b13516e387e671bec6e3bbff5aeef0af1e25c", optional = true }
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -44,6 +50,11 @@ required-features = ["desktop"]
 [[test]]
 name = "desktop_sqlite"
 path = "tests/desktop_sqlite.rs"
+required-features = ["desktop"]
+
+[[test]]
+name = "dialogs"
+path = "tests/dialogs.rs"
 required-features = ["desktop"]
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
