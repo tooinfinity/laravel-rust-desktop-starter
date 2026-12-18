@@ -4,9 +4,10 @@ import { RustArtwork } from '../welcome/artwork';
 
 interface Props {
     laravelVersion: string;
+    desktop: boolean;
 }
 
-export default function Welcome({ laravelVersion }: Props) {
+export default function Welcome({ laravelVersion, desktop }: Props) {
     return (
         <>
             <Head title="Laravel" />
@@ -56,7 +57,7 @@ export default function Welcome({ laravelVersion }: Props) {
                                 </li>
                             </ul>
 
-                            <ul className="flex gap-3 text-sm leading-normal">
+                            <ul className="flex flex-wrap gap-3 text-sm leading-normal">
                                 <li>
                                     <a
                                         href="https://cloud.laravel.com"
@@ -75,6 +76,16 @@ export default function Welcome({ laravelVersion }: Props) {
                                         Notes demo
                                     </Link>
                                 </li>
+                                {desktop && (
+                                    <li>
+                                        <Link
+                                            href="/dialogs"
+                                            className="inline-block rounded-sm border border-black/15 px-5 py-1.5 text-sm leading-normal hover:border-black/40 dark:border-[#eeeeec]/20 dark:hover:border-[#eeeeec]/50"
+                                        >
+                                            File dialogs demo
+                                        </Link>
+                                    </li>
+                                )}
                             </ul>
 
                             <p className="mt-6 text-[#706f6c] lg:mt-8 dark:text-[#A1A09A]">
